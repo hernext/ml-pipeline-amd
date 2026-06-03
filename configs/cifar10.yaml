@@ -1,0 +1,11 @@
+model: resnet18
+dataset: cifar10
+batch_size: 128
+epochs: 20
+lr: 0.001
+input_shape: [3, 32, 32]
+num_classes: 10
+data_dir: ./data
+num_workers: 2
+onnx_output: models/cifar10_resnet18.onnx
+mixed_precision: false

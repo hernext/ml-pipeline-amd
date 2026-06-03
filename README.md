@@ -1,47 +1,24 @@
 # ml-pipeline-amd
 
-End-to-end ML pipeline optimized for AMD GPUs with ROCm. Data prep → training → evaluation → ONNX export.
+End-to-end ML pipeline optimized for AMD GPUs.
 
-Built with PyTorch (ROCm build) + ONNX Runtime. Tested on MI250X and MI300X.
+## Stages
+1. Data prep
+2. Training (PyTorch + ROCm)
+3. Evaluation
+4. Export (ONNX)
 
-## Pipeline stages
-
-1. **Data prep** (`data_prep.py`) — download, preprocess, create train/val/test splits
-2. **Training** (`train.py`) — PyTorch training loop with mixed precision, multi-GPU support
-3. **Evaluation** (`eval.py`) — metrics, confusion matrix, per-class accuracy
-4. **Export** (`export.py`) — ONNX export + validation, optional quantization
-
-## Requirements
-
+## Quick start
 ```bash
-# ROCm-aware PyTorch (follow pytorch.org instructions for ROCm)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/rocm6.0
-
-pip install onnx onnxruntime numpy scikit-learn matplotlib tqdm
+pip install -r requirements.txt
+python pipeline.py --config configs/cifar10.yaml
 ```
 
-## Usage
-
-```bash
-# full pipeline
-python data_prep.py --dataset cifar10 --output data/
-python train.py --data data/ --epochs 50 --batch-size 128 --gpus 0,1
-python eval.py --checkpoint checkpoints/best.pt --data data/
-python export.py --checkpoint checkpoints/best.pt --output model.onnx
-
-# or use the run_pipeline.sh script for the whole thing
-bash run_pipeline.sh
-```
-
-## Performance notes
-
-- MI250X: ~2x A100 on our resnet50 training (FP32), ~1.5x with mixed precision
-- Need `HSA_XNACK=1` for unified memory on MI300X
-- Flash attention via ROCm's composable kernel gives big speedup on transformers
-- Batch size can go MUCH bigger on MI300X due to 192GB VRAM
+## Tested on
+- RX 7900 XTX (24GB) ✓
+- MI210 (32GB) ✓
 
 ## TODO
-- [ ] Add DeepSpeed integration for multi-node
-- [ ] Support MIGraphX as ONNX alternative
-- [ ] FP8 training on MI300X
-- [ ] WandB logging
+- Distributed training
+- TensorBoard integration
+- More augmentations

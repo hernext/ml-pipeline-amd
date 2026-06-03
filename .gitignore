@@ -1,9 +1,4 @@
-__pycache__/
-*.pyc
-*.pt
-*.onnx
 data/
-checkpoints/
-eval_results/
-.venv/
-*.log
+models/
+__pycache__/
+*.onnx
